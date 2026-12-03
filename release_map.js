@@ -1542,5 +1542,17 @@ const RELEASE_MAP = {
 "repo": "300m-patches-4",
 "size": 5731651,
 "origin": "朋友release"
+},
+"君莫笑改奶龙补丁.zip": {
+"url": "https://gitee.com/happy-every-day-in-the-book/300m-patches-3/releases/download/v1.0/%E5%90%9B%E8%8E%AB%E7%AC%91%E6%94%B9%E5%A5%B6%E9%BE%99%E8%A1%A5%E4%B8%81.zip",
+"repo": "300m-patches-3",
+"size": 10709902,
+"origin": "自己blob"
+},
+"登录页动画改486含bgm.zip": {
+"url": "https://gitee.com/happy-every-day-in-the-book/300m-patches-3/releases/download/v1.0/%E7%99%BB%E5%BD%95%E9%A1%B5%E5%8A%A8%E7%94%BB%E6%94%B9486%E5%90%ABbgm.zip",
+"repo": "300m-patches-3",
+"size": 26791304,
+"origin": "自己blob"
 }
 };
