@@ -208,6 +208,7 @@
 
 <script src="config.js"></script>
 <script src="patches.js"></script>
+<script src="release_map.js"></script>
 <script>
   const TYPE_LABEL = { client: "客户端", resource: "资源", hotfix: "热修复" };
 
@@ -246,36 +247,15 @@
   // 由 GitHub 仓库路径推出对应的 Gitee raw 直链；无映射则返回空
   function giteeUrlFor(p) {
     if (!GITEE.enabled) return "";
-    let cat = p.category || "";
     const fileName = fileNameOf(p.url || "");
-    let idx = (GITEE.fileOverride && GITEE.fileOverride[fileName] != null)
-      ? GITEE.fileOverride[fileName]
-      : GITEE.catRepo[cat];
-    if (idx == null || !GITEE.repos[idx]) return "";
-    // GitHub 路径形如 patches/分类/文件；Gitee 仓库里是 分类/文件（去掉 patches 前缀）
-    let rel = String(p.url || "");
-    const marker = "/main/";
-    const mi = rel.indexOf(marker);
-    if (mi >= 0) rel = rel.slice(mi + marker.length);
-    rel = rel.replace(/^[^/]+\//, ""); // 去掉最外层目录（patches/）
-    const enc = rel.split("/").map(encodeURIComponent).join("/");
-    // 用 Gitee 官方 raw 格式：浏览器访问后会 302 跳转到带 signature 的签名链接，
-    // 才能稳定免登录下载。直接写 raw.giteeusercontent.com 无签名直链在手机浏览器/CDN 上
-    // 容易被判为需登录（这正是“明明文件很小却提示登录”的原因）。
-    return `https://gitee.com/${GITEE.owner}/${GITEE.repos[idx]}/raw/${GITEE.branch}/${enc}`;
+    // 优先走 Gitee Release 附件（RELEASE_MAP 由 release_map.js 提供）：
+    // 访问 gitee.com/{owner}/{repo}/releases/download/... 会 302 到 foruda 签名 CDN，
+    // 任何人免登录可下，大小文件都不受限。这是和朋友网站相同的下载方式。
+    if (typeof RELEASE_MAP !== "undefined" && RELEASE_MAP[fileName] && RELEASE_MAP[fileName].url) {
+      return RELEASE_MAP[fileName].url;
+    }
+    return ""; // 没有 release 映射 → 返回空，下载时兜底走 GitHub
   }
-  // 把 "18.2 MB" / "500 KB" / "0.1 KB" 解析成字节数
-  function sizeToBytes(s) {
-    const m = String(s || "").match(/([\d.]+)\s*(B|KB|MB|GB)/i);
-    if (!m) return 0;
-    const n = parseFloat(m[1]) || 0;
-    const u = m[2].toUpperCase();
-    return n * (u === "GB" ? 1024 * 1024 * 1024 : u === "MB" ? 1024 * 1024 : u === "KB" ? 1024 : 1);
-  }
-  // Gitee raw 对超过约 20MB 的文件要求登录（未登录 403），这类文件直接走 GitHub 兜底。
-  // 阈值取 18MB 留余量，避免临界文件偶尔失败。
-  const GITEE_MAX_BYTES = 18 * 1024 * 1024;
-
   // 探测结果缓存：key=giteeUrl -> true(可用)/false(不可用)
   const GITEE_PROBE_KEY = "patchdl_gitee_probe_v1";
   let giteeProbe = {};
@@ -608,19 +588,15 @@
           <span class="cell date">${p.date}</span>
           <span class="cell dl-count">${COUNTER.enabled ? `<b data-cnt-key="${escAttr(counterKey(p))}" class="cnt-val">${cachedCount(p)}</b> 次` : `—`}</span>
         </span>
-        <span class="dl"><a class="btn dl" href="${escAttr(p.url)}" download data-gitee="${escAttr(giteeUrlFor(p))}" title="小文件走 Gitee（国内快），大文件自动走 GitHub">下载</a></span>`;
+        <span class="dl"><a class="btn dl" href="${escAttr(p.url)}" download data-gitee="${escAttr(giteeUrlFor(p))}" title="优先 Gitee Release 免登录下载（国内快），无则走 GitHub">下载</a></span>`;
       // 点下载：必须在用户点击的「同步上下文」里同步触发，异步回调里的跳转会被手机 App 内嵌浏览器（WebView）拦截。
-      // 选源策略（同步、零网络探测）：
-      //   小文件（<=18MB）且有 Gitee 直链 → 走 Gitee（国内快、免登录）
-      //   大文件（>18MB，Gitee 未登录会 403）或无 Gitee 映射 → 兜底走 GitHub
+      // 选源策略（同步、零网络探测）：有 Gitee Release 链接就走它（免登录、大小不限），否则兜底 GitHub。
       const dlBtn = row.querySelector("a.btn.dl");
       if (dlBtn) dlBtn.addEventListener("click", e => {
         e.preventDefault(); e.stopPropagation();
         hitCount(p);                                   // +1 计数（同步发起，不影响下载）
         const giteeUrl = dlBtn.getAttribute("data-gitee");
-        const bytes = sizeToBytes(p.size);
-        const useGitee = giteeUrl && bytes > 0 && bytes <= GITEE_MAX_BYTES;
-        const url = useGitee ? giteeUrl : p.url;
+        const url = giteeUrl ? giteeUrl : p.url;
         const a = document.createElement("a");
         a.href = url;
         a.download = decodeURIComponent((url.split("/").pop() || "patch.zip").split("?")[0]);
