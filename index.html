@@ -261,6 +261,18 @@
     const enc = rel.split("/").map(encodeURIComponent).join("/");
     return `https://raw.giteeusercontent.com/${GITEE.owner}/${GITEE.repos[idx]}/raw/${GITEE.branch}/${enc}`;
   }
+  // 把 "18.2 MB" / "500 KB" / "0.1 KB" 解析成字节数
+  function sizeToBytes(s) {
+    const m = String(s || "").match(/([\d.]+)\s*(B|KB|MB|GB)/i);
+    if (!m) return 0;
+    const n = parseFloat(m[1]) || 0;
+    const u = m[2].toUpperCase();
+    return n * (u === "GB" ? 1024 * 1024 * 1024 : u === "MB" ? 1024 * 1024 : u === "KB" ? 1024 : 1);
+  }
+  // Gitee raw 对超过约 20MB 的文件要求登录（未登录 403），这类文件直接走 GitHub 兜底。
+  // 阈值取 18MB 留余量，避免临界文件偶尔失败。
+  const GITEE_MAX_BYTES = 18 * 1024 * 1024;
+
   // 探测结果缓存：key=giteeUrl -> true(可用)/false(不可用)
   const GITEE_PROBE_KEY = "patchdl_gitee_probe_v1";
   let giteeProbe = {};
@@ -593,17 +605,19 @@
           <span class="cell date">${p.date}</span>
           <span class="cell dl-count">${COUNTER.enabled ? `<b data-cnt-key="${escAttr(counterKey(p))}" class="cnt-val">${cachedCount(p)}</b> 次` : `—`}</span>
         </span>
-        <span class="dl"><a class="btn dl" href="${escAttr(p.url)}" download data-gitee="${escAttr(giteeUrlFor(p))}">下载</a></span>`;
-      // 点下载：必须在用户点击的「同步上下文」里触发，异步回调里的跳转会被手机 App 内嵌浏览器（WebView）拦截。
-      // 计数与下载互不阻塞；Gitee 可用性只在后台探测并缓存，不挡住本次下载。
+        <span class="dl"><a class="btn dl" href="${escAttr(p.url)}" download data-gitee="${escAttr(giteeUrlFor(p))}" title="小文件走 Gitee（国内快），大文件自动走 GitHub">下载</a></span>`;
+      // 点下载：必须在用户点击的「同步上下文」里同步触发，异步回调里的跳转会被手机 App 内嵌浏览器（WebView）拦截。
+      // 选源策略（同步、零网络探测）：
+      //   小文件（<=18MB）且有 Gitee 直链 → 走 Gitee（国内快、免登录）
+      //   大文件（>18MB，Gitee 未登录会 403）或无 Gitee 映射 → 兜底走 GitHub
       const dlBtn = row.querySelector("a.btn.dl");
       if (dlBtn) dlBtn.addEventListener("click", e => {
         e.preventDefault(); e.stopPropagation();
         hitCount(p);                                   // +1 计数（同步发起，不影响下载）
         const giteeUrl = dlBtn.getAttribute("data-gitee");
-        // 同步选源：有 Gitee 直链就走 Gitee（仓库已公开，国内快），没有才回退 GitHub。
-        // 不再依赖异步探测缓存——WebView 里跨域 fetch 容易误判，反而拖慢/阻断下载。
-        const url = giteeUrl ? giteeUrl : p.url;
+        const bytes = sizeToBytes(p.size);
+        const useGitee = giteeUrl && bytes > 0 && bytes <= GITEE_MAX_BYTES;
+        const url = useGitee ? giteeUrl : p.url;
         const a = document.createElement("a");
         a.href = url;
         a.download = decodeURIComponent((url.split("/").pop() || "patch.zip").split("?")[0]);
