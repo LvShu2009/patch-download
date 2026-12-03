@@ -19,6 +19,9 @@ const SITE = {
     "base": "https://abacus.jasoncameron.dev",
     "namespace": "patchdl-9f3c7a2e"
   },
+  // 暂时屏蔽的分类（联系不上作者、尚未获得授权在本站托管）。
+  // 作者同意授权后，从下面的数组里删掉对应名字即可恢复显示，无需改代码。
+  "blocked_categories": ["兴欣的君莫笑补丁", "秋月的补丁", "鱼玖的补丁"],
   "show_guide": false,
   "guide": [
     {
