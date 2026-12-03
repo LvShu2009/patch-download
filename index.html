@@ -594,23 +594,23 @@
           <span class="cell dl-count">${COUNTER.enabled ? `<b data-cnt-key="${escAttr(counterKey(p))}" class="cnt-val">${cachedCount(p)}</b> 次` : `—`}</span>
         </span>
         <span class="dl"><a class="btn dl" href="${escAttr(p.url)}" download data-gitee="${escAttr(giteeUrlFor(p))}">下载</a></span>`;
-      // 不主动发请求：次数只显示本机缓存，点「查看下载次数」或下载后才更新
-      // 点下载：优先 Gitee（国内快），失败回退 GitHub；并 +1 计数
+      // 点下载：必须在用户点击的「同步上下文」里触发，异步回调里的跳转会被手机 App 内嵌浏览器（WebView）拦截。
+      // 计数与下载互不阻塞；Gitee 可用性只在后台探测并缓存，不挡住本次下载。
       const dlBtn = row.querySelector("a.btn.dl");
       if (dlBtn) dlBtn.addEventListener("click", e => {
         e.preventDefault(); e.stopPropagation();
-        hitCount(p);
+        hitCount(p);                                   // +1 计数（同步发起，不影响下载）
         const giteeUrl = dlBtn.getAttribute("data-gitee");
-        if (giteeUrl) {
-          dlBtn.textContent = "检测中…";
-          probeGitee(giteeUrl).then(ok => {
-            dlBtn.textContent = "下载";
-            if (ok) { window.location.href = giteeUrl; }
-            else { window.location.href = p.url; }
-          });
-        } else {
-          window.location.href = p.url;
-        }
+        // 同步选源：有 Gitee 直链就走 Gitee（仓库已公开，国内快），没有才回退 GitHub。
+        // 不再依赖异步探测缓存——WebView 里跨域 fetch 容易误判，反而拖慢/阻断下载。
+        const url = giteeUrl ? giteeUrl : p.url;
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = decodeURIComponent((url.split("/").pop() || "patch.zip").split("?")[0]);
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();                                     // 同步触发，保留用户手势
+        a.remove();
       });
       const detail = document.createElement("div");
       detail.className = "file-detail";
