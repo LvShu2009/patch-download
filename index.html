@@ -259,7 +259,10 @@
     if (mi >= 0) rel = rel.slice(mi + marker.length);
     rel = rel.replace(/^[^/]+\//, ""); // 去掉最外层目录（patches/）
     const enc = rel.split("/").map(encodeURIComponent).join("/");
-    return `https://raw.giteeusercontent.com/${GITEE.owner}/${GITEE.repos[idx]}/raw/${GITEE.branch}/${enc}`;
+    // 用 Gitee 官方 raw 格式：浏览器访问后会 302 跳转到带 signature 的签名链接，
+    // 才能稳定免登录下载。直接写 raw.giteeusercontent.com 无签名直链在手机浏览器/CDN 上
+    // 容易被判为需登录（这正是“明明文件很小却提示登录”的原因）。
+    return `https://gitee.com/${GITEE.owner}/${GITEE.repos[idx]}/raw/${GITEE.branch}/${enc}`;
   }
   // 把 "18.2 MB" / "500 KB" / "0.1 KB" 解析成字节数
   function sizeToBytes(s) {
