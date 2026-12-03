@@ -213,7 +213,12 @@
 
   const S = (typeof SITE !== "undefined") ? SITE : {};
   const staticData = (typeof PATCHES !== "undefined" ? PATCHES : []);
-  let patchData = staticData.slice(); // 渲染用数据，会被仓库实时数据替换/合并
+  // 暂时屏蔽的分类：仅在网页显示时隐藏，仓库文件一个都不删。
+  // 名单来自 config.js 的 blocked_categories；作者授权后删掉名字即可恢复。
+  const BLOCKED_CATS = S.blocked_categories || ["兴欣的君莫笑补丁", "秋月的补丁", "鱼玖的补丁"];
+  function isBlocked(cat) { return BLOCKED_CATS.indexOf(cat || "未分类") >= 0; }
+  function unblocked(arr) { return (arr || []).filter(p => !isBlocked(p.category)); }
+  let patchData = unblocked(staticData); // 渲染用数据，会被仓库实时数据替换/合并（已过滤屏蔽分类）
 
   // 仓库配置（从 config.js 读取，可改）
   const REPO = S.repo || { owner: "LvShu2009", name: "patch-download", branch: "main", dir: "patches" };
@@ -495,12 +500,14 @@
         }
       });
 
-      patchData = merged;
-      const newCount = merged.filter(p => p._new).length;
+      patchData = unblocked(merged);   // 屏蔽未授权分类（仓库文件保留，仅不显示）
+      const showCount = merged.length - patchData.length; // 被屏蔽条数
+      const newCount = patchData.filter(p => p._new).length;
       const descCount = Object.keys(metaMap).length;
       route(); // 用新数据重新渲染当前视图
       bar.className = "sync-bar ok";
-      txt.textContent = "已同步仓库：共 " + merged.length + " 个补丁" +
+      txt.textContent = "已同步仓库：显示 " + patchData.length + " 个补丁" +
+        (showCount ? "（" + showCount + " 个未授权补丁已屏蔽）" : "") +
         (newCount ? "（含 " + newCount + " 个新增）" : "") +
         (descCount
           ? " · 描述已同步（" + descCount + " 条自定义" + (metaSource ? "，来源 " + metaSource : "") + "）"
@@ -554,6 +561,12 @@
   }
 
   function renderCat(cat) {
+    if (isBlocked(cat)) {
+      document.getElementById("crumb-cur").textContent = cat;
+      document.getElementById("file-table").innerHTML =
+        `<div style="padding:36px 24px;text-align:center;color:var(--muted);line-height:1.9;">该分类暂未开放<br><span style="font-size:12px;">作者授权后将重新上架</span></div>`;
+      return;
+    }
     const list = byCat()[cat] || [];
     list.sort((a, b) => String(b.date).localeCompare(String(a.date)));
     document.getElementById("crumb-cur").textContent = cat;
