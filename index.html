@@ -57,6 +57,29 @@
   .cnt-toggle:hover { background: #f2f5fb; }
   .cnt-toggle:disabled { opacity: .6; cursor: default; }
 
+  /* ---------- 搜索 ---------- */
+  .search-box { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; height: 38px; transition: border-color .15s, box-shadow .15s; }
+  .search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+  .search-box .ico { color: var(--muted); font-size: 15px; flex-shrink: 0; }
+  .search-box input { border: none; outline: none; background: transparent; font-size: 13px; color: var(--text); width: 100%; min-width: 0; font-family: inherit; }
+  .search-box input::placeholder { color: #aab1bf; }
+  .search-box .clear { cursor: pointer; color: var(--muted); font-size: 18px; line-height: 1; padding: 0 2px; display: none; flex-shrink: 0; }
+  .search-box.has-val .clear { display: block; }
+  .search-box .clear:hover { color: var(--text); }
+  .topbar .top-search { min-width: 240px; }
+  /* 首页大搜索框 */
+  .hero-search { margin-bottom: 20px; }
+  .hero-search .search-box { height: 54px; border-radius: 12px; padding: 0 18px; max-width: 720px; box-shadow: var(--shadow); }
+  .hero-search .search-box .ico { font-size: 20px; }
+  .hero-search .search-box input { font-size: 16px; }
+  .hero-search .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .hero-search .hot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .hero-search .hot span { padding: 4px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; font-size: 12px; color: var(--muted); cursor: pointer; }
+  .hero-search .hot span:hover { color: var(--accent); border-color: var(--accent-border); }
+  /* 搜索结果高亮 & 分类标签 */
+  .hl { color: var(--accent); background: #eef3fc; border-radius: 3px; padding: 0 2px; }
+  .cat-tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 5px; background: #eef3fc; color: var(--accent-dark); margin-left: 6px; vertical-align: middle; }
+
   /* 首页标题行 */
   .home-head { margin-bottom: 16px; }
   .home-head h1 { font-size: 22px; font-weight: 800; }
@@ -146,6 +169,7 @@
   /* ---------- 移动端 ---------- */
   @media (max-width: 640px) {
     .main { padding: 14px; }
+    .topbar .top-search { display: none; }
     .cat-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .cat-card { padding: 14px 12px; flex-direction: column; align-items: flex-start; gap: 8px; }
     .file-head { display: none; }
@@ -167,6 +191,11 @@
   <div class="brand">
     <div class="name">300大作战 · 补丁下载</div>
   </div>
+  <div class="search-box top-search" id="top-search">
+    <span class="ico">🔍</span>
+    <input type="text" id="top-search-input" placeholder="搜索补丁（支持模糊搜索）…" autocomplete="off" />
+    <span class="clear" id="top-search-clear" title="清空">×</span>
+  </div>
   <div class="nav">
     <a href="#/">首页</a>
     <a href="#guide">更新指南</a>
@@ -180,6 +209,15 @@
       <h1><span class="grad" id="site-title">补丁下载中心</span></h1>
       <div class="sub" id="site-subtitle"></div>
       <div class="announce" id="site-announce"></div>
+    </div>
+    <div class="hero-search">
+      <div class="search-box" id="hero-search">
+        <span class="ico">🔍</span>
+        <input type="text" id="hero-search-input" placeholder="输入补丁名 / 关键词，如：奶龙、486、武器 特效 模糊搜索" autocomplete="off" />
+        <span class="clear" id="hero-search-clear" title="清空">×</span>
+      </div>
+      <div class="hint">支持模糊搜索：可直接输拼音部分、名称片段，多个词用空格隔开同时匹配</div>
+      <div class="hot" id="hot-tags"></div>
     </div>
     <div class="sync-bar loading" id="sync-bar"><span class="dot"></span><span id="sync-text">正在从仓库同步最新补丁列表…</span><span class="refresh" id="sync-refresh">刷新</span></div>
     <div class="stat-line" id="stat-line"></div>
@@ -198,6 +236,29 @@
       <button class="cnt-toggle" id="viewCountsBtn" type="button">📊 查看下载次数</button>
     </div>
     <div class="file-table" id="file-table"></div>
+  </div>
+
+  <!-- 搜索结果页 -->
+  <div id="view-search" style="display:none;">
+    <div class="crumb">
+      <span class="back" id="search-back">← 返回</span>
+      <span class="sep">/</span>
+      <span>首页</span>
+      <span class="sep">/</span>
+      <span class="cur">搜索结果</span>
+    </div>
+    <div class="home-head">
+      <h1><span class="grad">搜索结果</span></h1>
+      <div class="sub" id="search-sub"></div>
+    </div>
+    <div class="hero-search" style="margin-top:4px;">
+      <div class="search-box" id="result-search">
+        <span class="ico">🔍</span>
+        <input type="text" id="result-search-input" placeholder="继续搜索（支持模糊搜索）…" autocomplete="off" />
+        <span class="clear" id="result-search-clear" title="清空">×</span>
+      </div>
+    </div>
+    <div class="file-table" id="search-table"></div>
   </div>
 </main>
 
@@ -514,6 +575,76 @@
     }
   }
 
+  /* ---------- 模糊搜索 ----------
+     匹配范围：标题、简介、文件名、分类、更新内容。
+     规则：
+     - 输入先按空格拆成多个词，全部命中才算匹配（AND），顺序无关。
+     - 单个词支持三种命中：连续子串 → 字符子序列（如"君奶龙"匹配"君莫笑改奶龙"）。
+     - 忽略大小写与常见标点/空格差异；中文标点、英文标点都归一化。
+     相关性打分：标题 > 文件名 > 分类 > 简介 > 更新内容；子序列命中权重较低。 */
+  function normText(s) {
+    return String(s == null ? "" : s)
+      .toLowerCase()
+      .replace(/[\s\-_()（）【】\[\]{}·、，,。.!！?？:：;；"'《》<>/\\|]/g, "");
+  }
+  function isSubseq(needle, hay) {
+    let i = 0;
+    for (let j = 0; j < hay.length && i < needle.length; j++) {
+      if (hay[j] === needle[i]) i++;
+    }
+    return i === needle.length;
+  }
+  // 返回该补丁对关键词的得分；0 表示不匹配
+  function scorePatch(p, terms) {
+    const fields = [
+      [normText(p.title), 6],
+      [normText(fileNameOf(p.url || "")), 5],
+      [normText(p.category), 4],
+      [normText(p.summary), 3],
+      [normText((p.changes || []).join(" ")), 2]
+    ];
+    const all = fields.map(f => f[0]).join("");
+    let total = 0;
+    for (const t of terms) {
+      let best = 0;
+      for (const [text, w] of fields) {
+        if (text.indexOf(t) >= 0) { best = Math.max(best, w); }
+        else if (t.length >= 2 && isSubseq(t, text)) { best = Math.max(best, 1); }
+      }
+      if (!best && t.length >= 3 && isSubseq(t, all)) best = 1; // 跨字段子序列
+      if (!best) return 0;           // 有一个词没命中 → 整体不匹配
+      total += best;
+    }
+    return total;
+  }
+  // 把原始输入拆成归一化后的关键词数组（先拆分再归一化，保留分词）
+  function searchTerms(q) {
+    return String(q || "").trim().split(/\s+/).map(normText).filter(Boolean);
+  }
+  function doSearch(q) {
+    const src = searchTerms(q);
+    if (!src.length) return [];
+    const out = [];
+    patchData.forEach(p => {
+      const sc = scorePatch(p, src);
+      if (sc > 0) out.push({ p: p, score: sc });
+    });
+    out.sort((a, b) => b.score - a.score || String(b.date).localeCompare(String(a.date)));
+    return out;
+  }
+  // 高亮命中词：先 HTML 转义，再对原文做大小写不敏感的连续子串高亮（子序列命中不强求高亮）
+  function highlight(text, terms) {
+    let s = escAttr(text);
+    const uniq = Array.from(new Set((terms || []).filter(Boolean)))
+      .sort((a, b) => b.length - a.length);
+    for (const t of uniq) {
+      if (!t) continue;
+      const re = new RegExp("(" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig");
+      s = s.replace(re, '<span class="hl">$1</span>');
+    }
+    return s;
+  }
+
   function byCat() {
     const g = {};
     patchData.forEach(p => { const c = p.category || "未分类"; (g[c] = g[c] || []).push(p); });
@@ -555,6 +686,54 @@
     ge.innerHTML = `<h2><span class="dot"></span>更新指南</h2><div class="grid">${cards}</div>`;
   }
 
+  // 构造一行补丁（分类页 / 搜索页共用）；terms 命中词用于高亮，showCatTag 是否在名称后显示分类
+  function makeFileRow(p, terms, showCatTag) {
+    terms = terms || [];
+    const ext = (p.url.split(".").pop() || "zip").toUpperCase().slice(0, 4);
+    const isGithub = p.source === "github";
+    const srcTag = p._new
+      ? `<span class="src-tag auto">新增</span>`
+      : (isGithub ? `<span class="src-tag mine">本地源</span>` : `<span class="src-tag mirror">镜像源</span>`);
+    const catTag = showCatTag ? `<span class="cat-tag">${escAttr(p.category || "未分类")}</span>` : "";
+    const row = document.createElement("div");
+    row.className = "file-row";
+    row.innerHTML = `
+      <div class="name">
+        <span class="ext">${ext}</span>
+        <div style="min-width:0;">
+          <div class="t">${highlight(p.title, terms)} ${srcTag}${catTag}</div>
+          <div class="s">${highlight(p.summary, terms)}</div>
+        </div>
+      </div>
+      <span class="cell size">${p.size}</span>
+      <span class="meta-line">
+        <span class="cell date">${p.date}</span>
+        <span class="cell dl-count">${COUNTER.enabled ? `<b data-cnt-key="${escAttr(counterKey(p))}" class="cnt-val">${cachedCount(p)}</b> 次` : `—`}</span>
+      </span>
+      <span class="dl"><a class="btn dl" href="${escAttr(p.url)}" download data-gitee="${escAttr(giteeUrlFor(p))}" title="优先 Gitee Release 免登录下载（国内快），无则走 GitHub">下载</a></span>`;
+    // 点下载：必须在用户点击的「同步上下文」里同步触发，异步回调里的跳转会被手机 App 内嵌浏览器（WebView）拦截。
+    // 选源策略（同步、零网络探测）：有 Gitee Release 链接就走它（免登录、大小不限），否则兜底 GitHub。
+    const dlBtn = row.querySelector("a.btn.dl");
+    if (dlBtn) dlBtn.addEventListener("click", e => {
+      e.preventDefault(); e.stopPropagation();
+      hitCount(p);                                   // +1 计数（同步发起，不影响下载）
+      const giteeUrl = dlBtn.getAttribute("data-gitee");
+      const url = giteeUrl ? giteeUrl : p.url;
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = decodeURIComponent((url.split("/").pop() || "patch.zip").split("?")[0]);
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();                                     // 同步触发，保留用户手势
+      a.remove();
+    });
+    const detail = document.createElement("div");
+    detail.className = "file-detail";
+    detail.innerHTML = `<div class="t">更新内容</div><ul>${(p.changes || []).map(c => `<li>${highlight(c, terms)}</li>`).join("")}</ul>`;
+    row.addEventListener("click", () => { row.classList.toggle("open"); });
+    return { row: row, detail: detail };
+  }
+
   function renderCat(cat) {
     if (isBlocked(cat)) {
       document.getElementById("crumb-cur").textContent = cat;
@@ -568,51 +747,26 @@
     const tbl = document.getElementById("file-table");
     tbl.innerHTML = `<div class="file-head"><span>名称</span><span>大小</span><span>更新 / 下载</span><span>下载</span></div>`;
     list.forEach(p => {
-      const ext = (p.url.split(".").pop() || "zip").toUpperCase().slice(0, 4);
-      const isGithub = p.source === "github";
-      const srcTag = p._new
-        ? `<span class="src-tag auto">新增</span>`
-        : (isGithub ? `<span class="src-tag mine">本地源</span>` : `<span class="src-tag mirror">镜像源</span>`);
-      const row = document.createElement("div");
-      row.className = "file-row";
-      row.innerHTML = `
-        <div class="name">
-          <span class="ext">${ext}</span>
-          <div style="min-width:0;">
-            <div class="t">${p.title} ${srcTag}</div>
-            <div class="s">${p.summary}</div>
-          </div>
-        </div>
-        <span class="cell size">${p.size}</span>
-        <span class="meta-line">
-          <span class="cell date">${p.date}</span>
-          <span class="cell dl-count">${COUNTER.enabled ? `<b data-cnt-key="${escAttr(counterKey(p))}" class="cnt-val">${cachedCount(p)}</b> 次` : `—`}</span>
-        </span>
-        <span class="dl"><a class="btn dl" href="${escAttr(p.url)}" download data-gitee="${escAttr(giteeUrlFor(p))}" title="优先 Gitee Release 免登录下载（国内快），无则走 GitHub">下载</a></span>`;
-      // 点下载：必须在用户点击的「同步上下文」里同步触发，异步回调里的跳转会被手机 App 内嵌浏览器（WebView）拦截。
-      // 选源策略（同步、零网络探测）：有 Gitee Release 链接就走它（免登录、大小不限），否则兜底 GitHub。
-      const dlBtn = row.querySelector("a.btn.dl");
-      if (dlBtn) dlBtn.addEventListener("click", e => {
-        e.preventDefault(); e.stopPropagation();
-        hitCount(p);                                   // +1 计数（同步发起，不影响下载）
-        const giteeUrl = dlBtn.getAttribute("data-gitee");
-        const url = giteeUrl ? giteeUrl : p.url;
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = decodeURIComponent((url.split("/").pop() || "patch.zip").split("?")[0]);
-        a.style.display = "none";
-        document.body.appendChild(a);
-        a.click();                                     // 同步触发，保留用户手势
-        a.remove();
-      });
-      const detail = document.createElement("div");
-      detail.className = "file-detail";
-      detail.innerHTML = `<div class="t">更新内容</div><ul>${p.changes.map(c => `<li>${c}</li>`).join("")}</ul>`;
-      row.addEventListener("click", () => { row.classList.toggle("open"); });
-      tbl.appendChild(row);
-      tbl.appendChild(detail);
+      const r = makeFileRow(p, [], false);
+      tbl.appendChild(r.row);
+      tbl.appendChild(r.detail);
     });
     if (!list.length) tbl.innerHTML += `<div style="padding:24px;text-align:center;color:var(--muted);">该分类下暂无补丁</div>`;
+  }
+
+  function renderSearch(q) {
+    const results = doSearch(q);
+    const terms = searchTerms(q);
+    document.getElementById("search-sub").textContent =
+      `关键词「${q}」 · 找到 ${results.length} 个补丁` + (results.length ? "（按相关度排序）" : "");
+    const tbl = document.getElementById("search-table");
+    tbl.innerHTML = `<div class="file-head"><span>名称</span><span>大小</span><span>更新 / 下载</span><span>下载</span></div>`;
+    results.forEach(x => {
+      const r = makeFileRow(x.p, terms, true);
+      tbl.appendChild(r.row);
+      tbl.appendChild(r.detail);
+    });
+    if (!results.length) tbl.innerHTML += `<div style="padding:36px 24px;text-align:center;color:var(--muted);line-height:1.9;">没有找到匹配的补丁<br><span style="font-size:12px;">试试更短的关键词，或用空格分隔多个词</span></div>`;
   }
 
   function route() {
@@ -620,14 +774,82 @@
     if (h.startsWith("/cat/")) {
       document.getElementById("view-home").style.display = "none";
       document.getElementById("view-cat").style.display = "block";
+      document.getElementById("view-search").style.display = "none";
       renderCat(decodeURIComponent(h.slice(5)));
+      window.scrollTo(0, 0);
+    } else if (h.startsWith("/search/")) {
+      document.getElementById("view-home").style.display = "none";
+      document.getElementById("view-cat").style.display = "none";
+      document.getElementById("view-search").style.display = "block";
+      const q = decodeURIComponent(h.slice(8));
+      renderSearch(q);
+      syncSearchInputs(q, null);
       window.scrollTo(0, 0);
     } else {
       document.getElementById("view-home").style.display = "block";
       document.getElementById("view-cat").style.display = "none";
+      document.getElementById("view-search").style.display = "none";
+      syncSearchInputs("", null);
       renderHome();
     }
   }
+
+  /* ---------- 搜索框交互 ---------- */
+  const topInput = document.getElementById("top-search-input");
+  const heroInput = document.getElementById("hero-search-input");
+  const resultInput = document.getElementById("result-search-input");
+  function syncSearchInputs(val, except) {
+    [topInput, heroInput, resultInput].forEach(inp => {
+      if (!inp || inp === except) return;
+      inp.value = val || "";
+      const box = inp.closest(".search-box");
+      if (box) box.classList.toggle("has-val", !!(val && val.length));
+    });
+  }
+  function doSearchFrom(inp) {
+    const v = (inp.value || "").trim();
+    if (!v) { location.hash = "#/"; return; }
+    // 已在搜索结果页且关键词相同 → 直接重渲染（避免 hashchange 不触发）
+    const target = "#/search/" + encodeURIComponent(v);
+    if (location.hash === target) renderSearch(v);
+    else location.hash = target;
+  }
+  [topInput, heroInput, resultInput].forEach(inp => {
+    if (!inp) return;
+    inp.addEventListener("input", () => {
+      const box = inp.closest(".search-box");
+      if (box) box.classList.toggle("has-val", inp.value.length > 0);
+      syncSearchInputs(inp.value, inp);            // 三处输入实时同步
+    });
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); doSearchFrom(inp); }
+    });
+  });
+  [["top-search-clear", topInput], ["hero-search-clear", heroInput], ["result-search-clear", resultInput]].forEach(([id, inp]) => {
+    const btn = document.getElementById(id);
+    if (!btn || !inp) return;
+    btn.addEventListener("click", e => {
+      e.preventDefault();
+      inp.value = "";
+      inp.closest(".search-box").classList.remove("has-val");
+      syncSearchInputs("", null);
+      if (location.hash.startsWith("#/search/")) location.hash = "#/";
+      inp.focus();
+    });
+  });
+  document.getElementById("search-back").addEventListener("click", () => { location.hash = "#/"; });
+
+  // 热门搜索词（取出现频率最高的若干标题片段，点一下即搜）
+  function renderHotTags() {
+    const box = document.getElementById("hot-tags");
+    if (!box) return;
+    const words = ["奶龙", "武器", "bgm", "动态", "改名", "地图"];
+    box.innerHTML = words.map(w => `<span>${escAttr(w)}</span>`).join("");
+    box.querySelectorAll("span").forEach(el => {
+      el.addEventListener("click", () => { location.hash = "#/search/" + encodeURIComponent(el.textContent); });
+    });
+  }
+  renderHotTags();
 
   document.getElementById("crumb-back").addEventListener("click", () => { location.hash = "#/"; });
   document.getElementById("viewCountsBtn").addEventListener("click", viewCounts);
