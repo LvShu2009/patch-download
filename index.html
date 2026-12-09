@@ -9,26 +9,29 @@
   :root {
     --accent: #2563eb;
     --accent-dark: #1d4ed8;
-    --accent-soft: #eef3fc;
-    --accent-border: #c3d5f2;
-    --bg: #f4f5f7;
-    --card: #ffffff;
-    --text: #2b3440;
-    --muted: #7c8698;
-    --border: #e3e7ee;
-    --shadow: 0 1px 4px rgba(15, 30, 60, 0.06);
+    --accent-soft: rgba(233,241,253,.78);
+    --accent-border: rgba(170,199,240,.9);
+    --card: rgba(255,255,255,.66);
+    --text: #1f2937;
+    --muted: #526072;
+    --border: rgba(255,255,255,.6);
+    --shadow: 0 6px 24px rgba(15,30,60,.12);
+    /* 液态毛玻璃参数 */
+    --glass-bg: rgba(255,255,255,.60);
+    --glass-blur: blur(22px) saturate(180%);
+    --glass-border: 1px solid rgba(255,255,255,.65);
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; background: transparent; }
   body {
     font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
-    color: var(--text); line-height: 1.6; background: var(--bg);
+    color: var(--text); line-height: 1.6; background: transparent;
     min-height: 100vh; -webkit-font-smoothing: antialiased;
   }
   a { color: inherit; text-decoration: none; }
 
-  /* 纯色背景 */
-  .bg, .bg-veil { position: fixed; inset: 0; z-index: -2; background: #f4f5f7; }
+  /* 背景透明：由工具 App 的用户本地图片作为 WebView 底层背景透出，网页自身不设置、不存储图片 */
+  .bg, .bg-veil { display: none; }
 
   /* ---------- 顶栏 ---------- */
   .topbar {
@@ -165,6 +168,66 @@
 
   footer { padding: 22px 20px 40px; text-align: center; color: var(--muted); font-size: 12px; }
   footer .disc { max-width: 640px; margin: 0 auto 8px; opacity: .7; }
+
+  /* ============================================================
+     液态毛玻璃：所有控件半透明 + 背景模糊 + 高光描边 + 柔和阴影
+     背景保持透明，露出工具 App 中用户自选的本地图片
+     ============================================================ */
+  .topbar, .cnt-toggle, .search-box, .hero-search .hot span,
+  .home-head .announce, .stat-line .pill, .cat-card, .file-table,
+  .file-head, .sync-bar, .guide .card, .file-detail {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: var(--glass-border);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  /* 顶栏更透一点，保留原来的强模糊 */
+  .topbar {
+    background: rgba(255,255,255,.55);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border-bottom: 1px solid rgba(255,255,255,.55);
+    box-shadow: 0 2px 20px rgba(15,30,60,.10);
+  }
+  /* 分类卡片图标与高亮标签：半透明玻璃质感 */
+  .cat-card .ic, .hl, .cat-tag, .src-tag.mine, .src-tag.mirror, .src-tag.auto {
+    background: rgba(37,99,235,.12);
+    border: 1px solid rgba(255,255,255,.5);
+  }
+  .cat-card .ic { background: rgba(37,99,235,.14); }
+  .src-tag.mine { background: rgba(26,138,74,.16); color: #128a45; }
+  .src-tag.mirror { background: rgba(120,128,140,.18); color: #5d6672; }
+  .src-tag.auto { background: rgba(184,134,11,.18); color: #a67c00; }
+  .hl { color: var(--accent-dark); }
+  /* 文件行：半透明分隔线与悬浮态 */
+  .file-row { border-top: 1px solid rgba(255,255,255,.45); }
+  .file-row:first-of-type { border-top: none; }
+  .file-row:hover { background: rgba(255,255,255,.45); }
+  .file-row.open { background: rgba(255,255,255,.62); }
+  .file-detail { border-top: 1px dashed rgba(255,255,255,.6); }
+  /* 下载按钮：保留主色但加玻璃高光 */
+  .btn.dl {
+    background: linear-gradient(135deg, rgba(37,99,235,.92), rgba(29,78,216,.92));
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.3);
+  }
+  /* 普通文字在浅色玻璃上仍需足够对比度 */
+  .home-head h1, .home-head h1 .grad, .file-row .name .t,
+  .guide h2, .guide .card h3, .crumb .cur { color: #16202e; }
+  /* 不在玻璃控件内的裸文字（副标题、提示、面包屑、页脚）：加白色描边阴影，保证压在任意背景图上都清晰 */
+  .topbar .brand .name, .topbar .nav a,
+  .home-head h1, .home-head .sub, .home-head .announce,
+  .hero-search .hint, .crumb, .crumb .back, .crumb .sep, .crumb .cur,
+  .file-row .name .t, .file-row .name .s, .file-row .cell, .dl-count,
+  .guide h2, footer, footer p {
+    text-shadow: 0 1px 3px rgba(255,255,255,.95), 0 0 8px rgba(255,255,255,.75);
+  }
+  /* 裸文字颜色加深一档，避免深背景上发虚 */
+  .home-head .sub, .hero-search .hint, .crumb, .file-row .name .s,
+  .file-row .cell, .dl-count, footer, footer p { color: #334155; }
+  .topbar .brand .name { color: #16202e; }
 
   /* ---------- 移动端 ---------- */
   @media (max-width: 640px) {
