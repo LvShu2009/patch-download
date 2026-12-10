@@ -3,7 +3,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>300大作战 · 补丁下载中心</title>
 <link rel="icon" href="assets/favicon.ico" type="image/x-icon" />
 <style>
@@ -34,12 +34,13 @@
   /* 背景透明：由工具 App 的用户本地图片作为 WebView 底层背景透出，网页自身不设置、不存储图片 */
   .bg, .bg-veil { display: none; }
 
-  /* ---------- 顶栏 ---------- */
+  /* ---------- 顶栏（沉浸式：延伸到状态栏区域，毛玻璃铺满） ---------- */
   .topbar {
     position: sticky; top: 0; z-index: 100;
     display: flex; align-items: center; justify-content: space-between;
-    padding: 0 20px; height: 56px;
-    background: rgba(255,255,255,.9); backdrop-filter: blur(10px);
+    padding: env(safe-area-inset-top, 0px) 20px 0;
+    height: calc(56px + env(safe-area-inset-top, 0px));
+    background: rgba(255,255,255,.30); backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
   }
   .topbar .brand { display: flex; align-items: center; gap: 10px; }
@@ -167,7 +168,7 @@
   .guide .card .steps li { font-size: 13px; padding: 2px 0; counter-increment: s; }
   .guide .card .steps li::before { content: counter(s) ". "; color: var(--accent); font-weight: 700; }
 
-  footer { padding: 22px 20px 40px; text-align: center; color: var(--muted); font-size: 12px; }
+  footer { padding: 22px 20px calc(40px + env(safe-area-inset-bottom, 0px)); text-align: center; color: var(--muted); font-size: 12px; }
   footer .disc { max-width: 640px; margin: 0 auto 8px; opacity: .7; }
 
   /* ============================================================
