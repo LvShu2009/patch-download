@@ -130,6 +130,15 @@
   .src-tag.mine { background: #e6f7ed; color: #1a8a4a; }
   .src-tag.mirror { background: #f0f2f6; color: #8a9099; }
   .src-tag.auto { background: #fff4e0; color: #b8860b; }
+  /* 补丁特殊标记徽章（有密码/加密不支持/损坏） */
+  .notice-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 5px; vertical-align: middle; margin-left: 5px; white-space: nowrap; }
+  .notice-tag.password { background: #fff2d6; color: #b26a00; border: 1px solid #f0c675; }
+  .notice-tag.encrypted { background: #ffe4e4; color: #c0392b; border: 1px solid #f0a8a0; }
+  .notice-tag.broken { background: #f0e6ff; color: #7b3fb5; border: 1px solid #c9a8e8; }
+  .notice-detail { margin-top: 3px; font-size: 11px; line-height: 1.5; padding: 4px 8px; border-radius: 6px; }
+  .notice-detail.password { background: rgba(255,242,214,.5); color: #8a5a00; }
+  .notice-detail.encrypted { background: rgba(255,228,228,.5); color: #a03024; }
+  .notice-detail.broken { background: rgba(240,230,255,.5); color: #6a3098; }
   .meta-line { display: flex; flex-direction: column; gap: 2px; }
   .dl-count { font-size: 12px; color: var(--muted); white-space: nowrap; }
   .dl-count b { color: var(--accent); font-weight: 700; }
@@ -335,6 +344,7 @@
 <script src="config.js"></script>
 <script src="patches.js"></script>
 <script src="release_map.js"></script>
+<script src="notice_map.js"></script>
 <script>
   const TYPE_LABEL = { client: "客户端", resource: "资源", hotfix: "热修复" };
 
@@ -752,6 +762,20 @@
   }
 
   // 构造一行补丁（分类页 / 搜索页共用）；terms 命中词用于高亮，showCatTag 是否在名称后显示分类
+  function noticeFor(p) {
+    if (typeof NOTICE_MAP === "undefined") return null;
+    // 按 title 或文件名匹配（去掉 .zip 后缀）
+    const fn = (p.url || "").split("/").pop().split("?")[0];
+    let key = p.title;
+    if (NOTICE_MAP[key]) return NOTICE_MAP[key];
+    try {
+      const dec = decodeURIComponent(fn).replace(/\.zip$/i, "");
+      if (NOTICE_MAP[dec]) return NOTICE_MAP[dec];
+      if (NOTICE_MAP[fn]) return NOTICE_MAP[fn];
+    } catch (e) {}
+    return null;
+  }
+
   function makeFileRow(p, terms, showCatTag) {
     terms = terms || [];
     const ext = (p.url.split(".").pop() || "zip").toUpperCase().slice(0, 4);
@@ -760,14 +784,18 @@
       ? `<span class="src-tag auto">新增</span>`
       : (isGithub ? `<span class="src-tag mine">本地源</span>` : `<span class="src-tag mirror">镜像源</span>`);
     const catTag = showCatTag ? `<span class="cat-tag">${escAttr(p.category || "未分类")}</span>` : "";
+    const notice = noticeFor(p);
+    const noticeTag = notice ? `<span class="notice-tag ${notice.type}">${escAttr(notice.label)}</span>` : "";
+    const noticeDetail = notice ? `<div class="notice-detail ${notice.type}">⚠ ${escAttr(notice.detail)}</div>` : "";
     const row = document.createElement("div");
     row.className = "file-row";
     row.innerHTML = `
       <div class="name">
         <span class="ext">${ext}</span>
         <div style="min-width:0;">
-          <div class="t">${highlight(p.title, terms)} ${srcTag}${catTag}</div>
+          <div class="t">${highlight(p.title, terms)} ${srcTag}${catTag}${noticeTag}</div>
           <div class="s">${highlight(p.summary, terms)}</div>
+          ${noticeDetail}
         </div>
       </div>
       <span class="cell size">${p.size}</span>
@@ -781,6 +809,12 @@
     const dlBtn = row.querySelector("a.btn.dl");
     if (dlBtn) dlBtn.addEventListener("click", e => {
       e.preventDefault(); e.stopPropagation();
+      // 问题包下载前提示（有密码/加密不支持/损坏）
+      if (notice && !sessionStorage.getItem("notice_ack_" + encodeURIComponent(p.title))) {
+        const confirmed = window.confirm("【" + notice.label + "】" + p.title + "\n\n" + notice.detail + "\n\n仍要下载吗？");
+        if (!confirmed) return;
+        try { sessionStorage.setItem("notice_ack_" + encodeURIComponent(p.title), "1"); } catch (err) {}
+      }
       hitCount(p);                                   // +1 计数（同步发起，不影响下载）
       const giteeUrl = dlBtn.getAttribute("data-gitee");
       const url = giteeUrl ? giteeUrl : p.url;

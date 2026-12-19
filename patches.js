@@ -1,4 +1,3 @@
-// 补丁数据（搬运版）- source: github=自己的GitHub源 / friend=朋友仓库源
 const PATCHES = [
   {
     "title": "localmode",
@@ -3496,6 +3495,21 @@ const PATCHES = [
     "summary": "皮肤替换：龙牙蔷薇骑士 → 永恒闪耀特利迦",
     "changes": [
       "将「龙牙蔷薇骑士」替换为「永恒闪耀特利迦」",
+      "下载解压后覆盖到游戏对应目录生效"
+    ],
+    "source": "github"
+  },
+  {
+    "title": "浅井原皮改初音未来",
+    "category": "小明的补丁",
+    "type": "resource",
+    "date": "2026-12-19",
+    "size": "0.7 MB",
+    "url": "https://raw.githubusercontent.com/LvShu2009/patch-download/main/patches/%E5%B0%8F%E6%98%8E%E7%9A%84%E8%A1%A5%E4%B8%81/%E6%B5%85%E4%BA%95%E5%8E%9F%E7%9A%AE%E6%94%B9%E5%88%9D%E9%9F%B3%E6%9C%AA%E6%9D%A5.zip",
+    "summary": "外观资源：浅井原皮改初音未来（原RAR已转为标准ZIP，可直接解压）",
+    "changes": [
+      "将浅井原皮替换为初音未来",
+      "原始文件为RAR5伪装成.zip，已转换为标准ZIP，可直接解压使用",
       "下载解压后覆盖到游戏对应目录生效"
     ],
     "source": "github"
