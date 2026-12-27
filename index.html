@@ -18,10 +18,9 @@
     --muted: #526072;
     --border: rgba(255,255,255,.6);
     --shadow: 0 6px 24px rgba(15,30,60,.12);
-    /* 液态毛玻璃参数 */
-    --glass-bg: rgba(255,255,255,.26);
-    --glass-blur: blur(4px) saturate(135%);
-    --glass-border: 1px solid rgba(255,255,255,.65);
+    /* 纯玻璃参数（不采样背景、不绘制模糊，滑动与静止效果完全一致） */
+    --glass-bg: rgba(255,255,255,.34);
+    --glass-border: 1px solid rgba(255,255,255,.78);
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; background: transparent; }
@@ -41,7 +40,7 @@
     display: flex; align-items: center; justify-content: space-between;
     padding: env(safe-area-inset-top, 0px) 20px 0;
     height: calc(56px + env(safe-area-inset-top, 0px));
-    background: rgba(255,255,255,.30); backdrop-filter: blur(10px);
+    background: rgba(255,255,255,.36);
     border-bottom: 1px solid var(--border);
   }
   .topbar .brand { display: flex; align-items: center; gap: 10px; }
@@ -182,25 +181,22 @@
   footer .disc { max-width: 640px; margin: 0 auto 8px; opacity: .7; }
 
   /* ============================================================
-     液态毛玻璃：所有控件半透明 + 背景模糊 + 高光描边 + 柔和阴影
+     纯玻璃材质：半透明玻璃色 + 白色描边 + 高光 + 柔和阴影
+     不采样、不绘制模糊背景，直接透出清晰壁纸；滑动与静止完全一致
      背景保持透明，露出工具 App 中用户自选的本地图片
      ============================================================ */
   .topbar, .cnt-toggle, .search-box, .hero-search .hot span,
   .home-head .announce, .stat-line .pill, .cat-card, .file-table,
   .file-head, .sync-bar, .guide .card, .file-detail {
     background: var(--glass-bg);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
     border: var(--glass-border);
-    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.55);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.75);
   }
-  /* 顶栏更透一点，保留原来的强模糊 */
+  /* 顶栏：纯玻璃，无模糊采样 */
   .topbar {
-    background: rgba(255,255,255,.30);
-    -webkit-backdrop-filter: blur(6px) saturate(140%);
-    backdrop-filter: blur(6px) saturate(140%);
-    border-bottom: 1px solid rgba(255,255,255,.55);
-    box-shadow: 0 2px 20px rgba(15,30,60,.10);
+    background: rgba(255,255,255,.36);
+    border-bottom: 1px solid rgba(255,255,255,.7);
+    box-shadow: 0 2px 20px rgba(15,30,60,.10), inset 0 1px 0 rgba(255,255,255,.75);
   }
   /* 分类卡片图标与高亮标签：半透明玻璃质感 */
   .cat-card .ic, .hl, .cat-tag, .src-tag.mine, .src-tag.mirror, .src-tag.auto {
@@ -220,10 +216,8 @@
   .file-detail { border-top: 1px dashed rgba(255,255,255,.6); }
   /* 下载按钮：保留主色但加玻璃高光 */
   .btn.dl {
-    background: linear-gradient(135deg, rgba(37,99,235,.92), rgba(29,78,216,.92));
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255,255,255,.3);
+    background: linear-gradient(135deg, rgba(37,99,235,.94), rgba(29,78,216,.94));
+    border: 1px solid rgba(255,255,255,.55);
   }
   /* 普通文字在浅色玻璃上仍需足够对比度 */
   .home-head h1, .home-head h1 .grad, .file-row .name .t,
